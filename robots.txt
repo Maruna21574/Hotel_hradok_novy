@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /send
+Disallow: /review-send
+Disallow: /dakujeme
+Disallow: /admin
+Disallow: /inc/
+Disallow: /storage/
+Disallow: /data/
+Disallow: /tools/
+
+Sitemap: https://www.hotelhradok.eu/sitemap.xml

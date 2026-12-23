@@ -1,0 +1,9 @@
+// Hotel Hrádok – hlavný štýl.
+// Kompilácia:  sass scss/main.scss assets/css/main.css --style=compressed --no-source-map
+@use 'sass:meta';
+@include meta.load-css('fonts');
+@include meta.load-css('base');
+@include meta.load-css('components');
+@include meta.load-css('pages');
+@include meta.load-css('extra');
+@include meta.load-css('extra');

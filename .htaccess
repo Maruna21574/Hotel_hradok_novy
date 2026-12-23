@@ -1,0 +1,88 @@
+# ===== Hotel Hrádok – Apache (Websupport) =====
+DirectoryIndex index.php
+Options -Indexes -MultiViews
+AddDefaultCharset UTF-8
+ErrorDocument 404 /404.php
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Jednotná adresa: https + www (len na ostrej doméne, lokálne to nezasahuje)
+RewriteCond %{HTTP_HOST} ^hotelhradok\.eu$ [NC]
+RewriteRule ^(.*)$ https://www.hotelhradok.eu/$1 [R=301,L]
+RewriteCond %{HTTP_HOST} ^www\.hotelhradok\.eu$ [NC]
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^(.*)$ https://www.hotelhradok.eu/$1 [R=301,L]
+
+# Interné priečinky nie sú dostupné z webu
+RewriteRule ^(inc|storage|data|tools|scss|_src|pics)(/|$) - [F,L]
+
+# /index a /index.php -> /
+RewriteRule ^index(\.php)?$ / [R=301,L]
+
+# Koncové lomítko preč (okrem skutočných priečinkov)
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+# *.php -> čistá adresa (len priame požiadavky, nie interné prepisy)
+RewriteCond %{THE_REQUEST} \s/+([a-z0-9-]+)\.php[\s?] [NC]
+RewriteCond %{REQUEST_URI} !^/(send|review-send|sitemap|404|sluzba|vybavenie-detail)\.php$ [NC]
+RewriteRule ^ /%1 [R=301,L]
+
+# Dynamické podstránky
+RewriteRule ^sluzby/([a-z0-9-]+)$ sluzba.php?slug=$1 [L,QSA]
+RewriteRule ^vybavenie/([a-z0-9-]+)$ vybavenie-detail.php?slug=$1 [L,QSA]
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+# Čisté URL: /kontakt -> kontakt.php
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{DOCUMENT_ROOT}/$1.php -f
+RewriteRule ^([a-z0-9-]+)$ $1.php [L]
+</IfModule>
+
+# ----- Bezpečnosť -----
+<FilesMatch "\.(md|json|log|cjs|scss|map|sh|bak|sql)$">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^\.htaccess$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  # dlhodobá cache pre statické súbory (verzované cez ?v=)
+  <FilesMatch "\.(webp|jpg|jpeg|png|svg|woff2|css|js|ico)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>
+
+AddType application/manifest+json .webmanifest
+AddType image/x-icon .ico
+
+# ----- Kompresia -----
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json application/xml application/manifest+json application/ld+json image/svg+xml
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+</IfModule>
+
+# PHP: rozumné nastavenia
+<IfModule mod_php.c>
+  php_flag display_errors off
+</IfModule>

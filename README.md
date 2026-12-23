@@ -1,0 +1,21 @@
+# Hotel Hrádok – web
+
+PHP + SCSS + vanilla JS (bez frameworku), určený pre Apache hosting (Websupport).
+
+## Nasadenie
+1. Nahrajte celý obsah priečinka do koreňa webu (`www/`) cez FTP/SFTP. Skompilované `assets/css/main.css` je súčasťou.
+2. Skontrolujte `inc/bootstrap.php`: telefón, e-mail, adresa (`street`, `zip`), `ico` a **zmeňte `secret`**.
+3. Vytvorte e-mailovú schránku `web@hotelhradok.eu` (odosielateľ formulára, kvôli SPF) alebo zmeňte `mail_from`.
+4. Priečinok `storage/` musí byť zapisovateľný (log dopytov + limit odosielania).
+
+## Úpravy
+- Texty: `inc/data.php` (vybavenie, služby, izby, FAQ, okolie), ostatné priamo v `*.php`.
+- Štýly: `scss/` → `sass scss/main.scss assets/css/main.css --style=compressed --no-source-map`
+- Obrázky: originály dajte do `pics/`, potom `node tools/images.cjs` (vyžaduje ffmpeg).
+- Lokálne bez Apache: `php -S localhost:8080 -t . tools/router.php`
+
+## Administrácia (`/admin`)
+- Prihlásenie: používateľ `HotelHradok` (heslo je uložené len ako hash v `data/admin.json`). Po prvom prihlásení ho zmeňte v sekcii Účet.
+- Všetko sa ukladá do `data/*.json` (reviews, gallery, content, heroes, offers, faq, settings) – bez databázy. Priečinky `data/`, `storage/` a `assets/img/` musia byť zapisovateľné.
+- Reset hesla: vymažte `data/admin.json` a vytvorte nový: `php -r "file_put_contents('data/admin.json', json_encode(['user'=>'HotelHradok','hash'=>password_hash('NOVE_HESLO',PASSWORD_DEFAULT)]));"`
+- Recenzie od hostí (`/recenzie`) sa zobrazia až po schválení v administrácii.

@@ -1,0 +1,12 @@
+# Živé dáta a tajomstvá (admin heslo, recenzie, logy, relácie) – nikdy do gitu
+/data/*.json
+/storage/*
+!/storage/.gitkeep
+*.log
+*.bak
+*.bak*.php
+node_modules/
+.claude/
+Thumbs.db
+.DS_Store
+/data/.lock

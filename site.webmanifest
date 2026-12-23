@@ -1,0 +1,16 @@
+{
+  "name": "Hotel Hrádok – prenájom hotela v Malej Fatre",
+  "short_name": "Hotel Hrádok",
+  "description": "Exkluzívny prenájom celého horského hotela pre svadby, firemné akcie, oslavy a tábory.",
+  "lang": "sk",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#09382b",
+  "theme_color": "#0f6048",
+  "icons": [
+    {"src": "/assets/img/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/assets/img/icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/assets/img/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
