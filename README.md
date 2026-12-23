@@ -5,7 +5,7 @@ PHP + SCSS + vanilla JS (bez frameworku), určený pre Apache hosting (Websuppor
 ## Nasadenie
 1. Nahrajte celý obsah priečinka do koreňa webu (`www/`) cez FTP/SFTP. Skompilované `assets/css/main.css` je súčasťou.
 2. Skontrolujte `inc/bootstrap.php`: telefón, e-mail, adresa (`street`, `zip`), `ico` a **zmeňte `secret`**.
-3. Vytvorte e-mailovú schránku `web@hotelhradok.eu` (odosielateľ formulára, kvôli SPF) alebo zmeňte `mail_from`.
+3. Odosielateľ formulárov je `info@hotelhradok.eu` (`mail_from` v `inc/bootstrap.php`); schránka musí existovať kvôli SPF.
 4. Priečinok `storage/` musí byť zapisovateľný (log dopytov + limit odosielania).
 
 ## Úpravy

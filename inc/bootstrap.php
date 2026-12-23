@@ -27,7 +27,7 @@ $SITE = [
     'maps_q'   => 'Hotel Hrádok Bystrička',
     // Tajný kľúč pre ochranu formulárov (zmeňte na vlastný náhodný reťazec):
     'secret'   => 'b7f1c0d2a94e4e2f8a6d3c15e0f97b21hradok',
-    'mail_from'=> 'web@hotelhradok.eu',
+    'mail_from'=> 'info@hotelhradok.eu',
 ];
 
 function e(?string $s): string { return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
