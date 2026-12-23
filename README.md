@@ -19,3 +19,13 @@ PHP + SCSS + vanilla JS (bez frameworku), určený pre Apache hosting (Websuppor
 - Všetko sa ukladá do `data/*.json` (reviews, gallery, content, heroes, offers, faq, settings) – bez databázy. Priečinky `data/`, `storage/` a `assets/img/` musia byť zapisovateľné.
 - Reset hesla: vymažte `data/admin.json` a vytvorte nový: `php -r "file_put_contents('data/admin.json', json_encode(['user'=>'HotelHradok','hash'=>password_hash('NOVE_HESLO',PASSWORD_DEFAULT)]));"`
 - Recenzie od hostí (`/recenzie`) sa zobrazia až po schválení v administrácii.
+
+## Nasadenie z gitu (SSH)
+```sh
+cd ~/<koreň-webu>            # priečinok, ktorý je document root domény
+git clone https://github.com/Maruna21574/Hotel_hradok_novy.git .   # prvýkrát (priečinok musí byť prázdny)
+sh tools/setup.sh 'NoveHeslo'                                       # priečinky, práva, admin účet
+# aktualizácia neskôr:
+git pull && sh tools/setup.sh
+```
+Živé dáta (`data/*.json`, `storage/*`) sú v `.gitignore`, takže `git pull` ich neprepíše. Pred zmenou DNS nezabudnite zapnúť SSL certifikát (Let's Encrypt).
