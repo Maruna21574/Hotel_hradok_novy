@@ -434,9 +434,9 @@ for(const[x,z]of[[-31.6,7.6],[-26.4,7.6]]){const y=Math.max(H(x-1,z),H(x+1,z));a
 grp='hotel';
 
 /* ---------- scéna ---------- */
-let ren;try{ren=new T.WebGLRenderer({antialias:innerWidth>=900&&devicePixelRatio<1.4,powerPreference:'high-performance'})}catch(e){$('msg').innerHTML='<div>Tento prehliadač nevie zobraziť 3D (WebGL). Skús iný prehliadač alebo zapni hardvérovú akceleráciu.</div>';throw e}
+let ren;try{ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){$('msg').innerHTML='<div>Tento prehliadač nevie zobraziť 3D (WebGL). Skús iný prehliadač alebo zapni hardvérovú akceleráciu.</div>';throw e}
 document.body.prepend(ren.domElement);ren.domElement.setAttribute('aria-label','3D model hotela, otáčaj ťahaním');
-ren.setPixelRatio(Math.min(devicePixelRatio,1.5));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.shadowMap.autoUpdate=false;
+ren.setPixelRatio(Math.min(devicePixelRatio,3));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.shadowMap.autoUpdate=false;
 ren.toneMapping=T.ACESFilmicToneMapping;
 const sc=new T.Scene();sc.fog=new T.Fog('#9dbbdb',700,12500);
 const groups={};
@@ -664,7 +664,7 @@ const lamps=[[10.6,1,8.6],[45,-.9,11.2],[-17,2.4,0],[84,-.2,41]].map(p=>{const l
 
 const cam=new T.PerspectiveCamera(42,1,.9,15000),ctl=new OrbitControls(cam,ren.domElement);
 Object.assign(ctl,{enableDamping:true,dampingFactor:.08,maxPolarAngle:1.53,minDistance:3,maxDistance:650,panSpeed:1.3,screenSpacePanning:true,autoRotateSpeed:.7,zoomToCursor:false});
-let dirty=true,moved=0,hi=true;const DPR=Math.min(devicePixelRatio,1.5);let rq=1,fAvg=16,fLast=0;const applyR=()=>{const r=hi?DPR:Math.min(DPR,1)*rq;if(Math.abs(r-ren.getPixelRatio())<.01)return;ren.setPixelRatio(r);ren.setSize(innerWidth,innerHeight,false)},setR=h=>{if(h===hi)return;hi=h;if(groups.grass)groups.grass.visible=h;applyR()};ctl.addEventListener('change',()=>{const y=HA(cam.position.x,cam.position.z)+1.2;if(cam.position.y<y)cam.position.y=y;{const t=ctl.target;t.x=Math.min(360,Math.max(-360,t.x));t.z=Math.min(360,Math.max(-360,t.z));t.y=Math.min(140,Math.max(-140,t.y))}dirty=true});
+let dirty=true,moved=0,hi=true;const DPR=Math.min(devicePixelRatio,3),DPRM=Math.min(devicePixelRatio,2);let rq=1,fAvg=16,fLast=0;const applyR=()=>{const r=hi?DPR:DPRM*rq;if(Math.abs(r-ren.getPixelRatio())<.01)return;ren.setPixelRatio(r);ren.setSize(innerWidth,innerHeight,false)},setR=h=>{if(h===hi)return;hi=h;if(groups.grass)groups.grass.visible=h||rq>=.85;applyR()};ctl.addEventListener('change',()=>{const y=HA(cam.position.x,cam.position.z)+1.2;if(cam.position.y<y)cam.position.y=y;{const t=ctl.target;t.x=Math.min(360,Math.max(-360,t.x));t.z=Math.min(360,Math.max(-360,t.z));t.y=Math.min(140,Math.max(-140,t.y))}dirty=true});
 
 let night=false,snow=false;
 function mood(){
@@ -710,7 +710,7 @@ function chunkify(m,S=16,bands=[160,700]){
 for(const m of sc.children.filter(o=>o.isInstancedMesh&&o.count>=600&&o.frustumCulled===false))chunkify(m);
 const draw=()=>ren.render(sc,cam);
 function loop(){keyMove(performance.now());if(fly){const k=Math.min(1,(performance.now()-fly.s)/1400),e=k*k*(3-2*k);cam.position.lerpVectors(fly.p0,fly.p,e);cam.position.y+=Math.sin(e*Math.PI)*fly.p0.distanceTo(fly.p)*.12;ctl.target.lerpVectors(fly.t0,fly.t,e);if(k===1)fly=null;dirty=true}
-  ctl.update();const nw=performance.now();if(dirty){dirty=false;moved=nw;setR(false);if(fLast&&nw-fLast<250){fAvg=fAvg*.9+(nw-fLast)*.1;const nq=fAvg>26?Math.max(.5,rq-.1):fAvg<15?Math.min(1,rq+.05):rq;if(nq!==rq){rq=nq;applyR()}}draw();fLast=nw}else if(!hi&&nw-moved>160){setR(true);draw();fLast=0}if(!window.__stop)requestAnimationFrame(loop)}
+  ctl.update();const nw=performance.now();if(dirty){dirty=false;moved=nw;setR(false);if(fLast&&nw-fLast<250){fAvg=fAvg*.9+(nw-fLast)*.1;const nq=fAvg>30?Math.max(.6,rq-.1):fAvg<20?Math.min(1,rq+.05):rq;if(nq!==rq){rq=nq;if(groups.grass)groups.grass.visible=hi||rq>=.85;applyR()}}draw();fLast=nw}else if(!hi&&nw-moved>50){setR(true);draw();fLast=0}if(!window.__stop)requestAnimationFrame(loop)}
 window.__dbg={T,sc,groups,nearI,lfI,go,draw,ren,cam,ctl,mood};
 draw();const m=$('msg');m.style.opacity=0;setTimeout(()=>m.remove(),600);setTimeout(()=>{const q=$('hint');if(q)q.style.opacity=0},7000);loop();
 </script></body></html>
